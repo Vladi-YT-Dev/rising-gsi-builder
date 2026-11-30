@@ -22,25 +22,28 @@ jobs:
 
       - name: Initialize & Sync Source
         run: |
+          GH="https://github.com"
           mkdir -p ~/rising && cd ~/rising
           git config --global user.name "Builder"
           git config --global user.email "builder@example.com"
-          repo init -u https://github.com -b sixteen --git-lfs --depth=1
+          repo init -u "${GH}/RisingOS-Revived/android" -b sixteen --git-lfs --depth=1
           repo sync -c --no-clone-bundle --no-tags --optimized-fetch --prune --force-sync -j$(nproc)
           rm -rf .repo
 
       - name: Clone Treble & GSI Repos
         run: |
+          GH="https://github.com"
+          AOSP="https://googlesource.com"
           cd ~/rising
-          git clone --depth=1 https://github.com -b android-15.0 vendor/interfaces
-          git clone --depth=1 https://github.com -b android-16 device/phh/treble
-          git clone --depth=1 https://github.com -b master treble_app
-          git clone --depth=1 https://github.com -b master packages/apps/QcRilAm
-          git clone --depth=1 https://github.com -b pie vendor/hardware_overlay
-          git clone --depth=1 https://googlesource.com prebuilts/vndk/v28
-          git clone --depth=1 https://googlesource.com prebuilts/vndk/v29
-          git clone --depth=1 https://github.com -b master treble_adapter
-          git clone --depth=1 https://github.com -b sixteen patches
+          git clone --depth=1 "${GH}/TrebleDroid/vendor_interfaces" -b android-15.0 vendor/interfaces
+          git clone --depth=1 "${GH}/Doze-off/device_phh_treble" -b android-16 device/phh/treble
+          git clone --depth=1 "${GH}/TrebleDroid/treble_app" -b master treble_app
+          git clone --depth=1 "${GH}/AndyCGYan/android_packages_apps_QcRilAm" -b master packages/apps/QcRilAm
+          git clone --depth=1 "${GH}/TrebleDroid/vendor_hardware_overlay" -b pie vendor/hardware_overlay
+          git clone --depth=1 "${AOSP}/platform/prebuilts/vndk/v28" prebuilts/vndk/v28
+          git clone --depth=1 "${AOSP}/platform/prebuilts/vndk/v29" prebuilts/vndk/v29
+          git clone --depth=1 "${GH}/ponces/treble_adapter" -b master treble_adapter
+          git clone --depth=1 "${GH}/RisingOS-Revived-devices/treble-patches" -b sixteen patches
           cp -r patches/* .
           bash apply-patches.sh .
 
